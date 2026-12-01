@@ -1,0 +1,38 @@
+# === Root ===
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
+.vscode/
+.idea/
+
+# === Backend (Go) ===
+/backend/bin/
+/backend/tmp/
+/backend/*.exe
+/backend/coverage.out
+/backend/coverage.html
+# Keep sqlc config + generated files tracked, but ignore local config overrides
+/backend/configs/local.yaml
+
+# === Frontend (Next.js) ===
+/frontend/node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/*.tsbuildinfo
+/frontend/.env*.local
+/frontend/next-env.d.ts
+/frontend/vercel.toml
+
+# === Docker ===
+/docker/data/
+/docker/postgres-data/
+/docker/redis-data/
+/docker/minio-data/
+
+# === IDE ===
+*.swp
+*.swo
+*~

@@ -1,0 +1,31 @@
+# ============================================================
+# Backend config — local development
+# Copy to configs/local.yaml and adjust as needed
+# ============================================================
+
+server:
+  port: 8080
+  env: development
+  log_level: debug
+  frontend_url: http://localhost:3000
+
+database:
+  url: postgres://simbatech:simbatech@localhost:5432/simbatech?sslmode=disable
+  max_open_conns: 25
+  max_idle_conns: 5
+  conn_max_lifetime: 300s
+
+redis:
+  url: redis://localhost:6379/0
+
+jwt:
+  secret: change-me-to-a-32-byte-random-string
+  access_ttl: 15m
+  refresh_ttl: 168h
+
+storage:
+  endpoint: localhost:9000
+  access_key: minioadmin
+  secret_key: minioadmin
+  bucket: simbatech-docs
+  use_ssl: false
