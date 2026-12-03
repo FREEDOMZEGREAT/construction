@@ -1,104 +1,131 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useDemoWorkspace } from "@/lib/demo-workspace";
+
 export default function SiteReportsPage() {
+  const { workspace, addSiteReport, decideApproval } = useDemoWorkspace();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+
+  function saveReport(form: HTMLFormElement | null, asDraft: boolean) {
+    if (!form) return;
+    if (!form.reportValidity()) return;
+    const values = new FormData(form);
+    addSiteReport({
+      date: String(values.get("date")),
+      site: String(values.get("site")).trim(),
+      weather: String(values.get("weather")),
+      workforce: Number(values.get("workforce")),
+      workforceBreakdown: String(values.get("workforceBreakdown")).trim(),
+      visitors: String(values.get("visitors")).trim(),
+      equipment: String(values.get("equipment")).trim(),
+      materials: String(values.get("materials")).trim(),
+      activities: String(values.get("activities")).trim(),
+      delays: String(values.get("delays")).trim(),
+      safetyIncident: String(values.get("safetyIncident")).trim(),
+      remarks: String(values.get("remarks")).trim(),
+      attachmentNames: selectedFiles,
+    }, asDraft);
+    form.reset();
+    setSelectedFiles([]);
+    setMessage(asDraft ? "Report saved as a draft in this browser." : "Report submitted to the demo approvals inbox.");
+  }
+
+  const pendingApproval = (report: (typeof workspace.siteReports)[number]) =>
+    workspace.approvals.find((approval) =>
+      approval.status === "Pending" &&
+      (approval.ref === report.approvalRef || approval.siteReportId === report.id),
+    );
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-end justify-between">
-        <div>
-          <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-900">Daily Site Reports</h1>
-          <p className="mt-0.5 text-[10px] text-slate-500">Bole Skyview Tower · 28 reports this month · 26 approved · 2 pending</p>
-        </div>
-        <div className="flex gap-1.5">
-          <button className="btn btn-secondary btn-sm">Export</button>
-          <button className="btn btn-primary btn-sm">+ New Report</button>
-        </div>
+    <div className="space-y-4">
+      <div>
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-slate-900">Daily Site Reports</h1>
+        <p className="mt-1 text-xs text-slate-500">
+          {workspace.siteReports.length} reports · {workspace.siteReports.filter((report) => report.status === "Approved").length} approved · {workspace.siteReports.filter((report) => report.status === "Pending").length} pending
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        {/* Form */}
-        <div className="card p-3">
-          <div className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-700">New Site Report</div>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
+        <form ref={formRef} onSubmit={(event) => { event.preventDefault(); saveReport(formRef.current, true); }} className="card space-y-3 p-4">
+          <div>
+            <h2 className="font-display font-bold text-slate-900">New daily report</h2>
+            <p className="mt-1 text-xs text-slate-500">Record the conditions and work completed at the site.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Report date"><input className="input" type="date" name="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
+            <Field label="Site / location"><input className="input" name="site" required maxLength={100} placeholder="Tower A · Floor 8" /></Field>
+            <Field label="Weather">
+              <select className="input" name="weather"><option>Sunny</option><option>Partly cloudy</option><option>Cloudy</option><option>Rain</option><option>Other</option></select>
+            </Field>
+            <Field label="Workforce count"><input className="input" type="number" name="workforce" min="0" step="1" required defaultValue="0" /></Field>
+          </div>
+          <Field label="Workforce breakdown"><input className="input" name="workforceBreakdown" maxLength={200} placeholder="e.g. 12 masons, 24 laborers" /></Field>
+          <Field label="Site visitors"><input className="input" name="visitors" maxLength={200} placeholder="Visitors and organization" /></Field>
+          <Field label="Work activities and progress"><textarea className="input" name="activities" rows={3} required maxLength={2000} placeholder="Describe completed and ongoing work" /></Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Equipment used"><textarea className="input" name="equipment" rows={2} placeholder="Equipment on site" /></Field>
+            <Field label="Materials received / consumed"><textarea className="input" name="materials" rows={2} placeholder="Material and quantity" /></Field>
+            <Field label="Delays / challenges"><textarea className="input" name="delays" rows={2} placeholder="Describe delays or enter None" /></Field>
+            <Field label="Safety incidents"><textarea className="input" name="safetyIncident" rows={2} placeholder="Describe incidents or enter None" /></Field>
+          </div>
+          <Field label="Visitors and remarks"><textarea className="input" name="remarks" rows={2} placeholder="Site visitors, decisions or other notes" /></Field>
+          <label className="block space-y-1">
+            <span className="label">Site photographs</span>
+            <input
+              className="input"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(event) => setSelectedFiles(Array.from(event.target.files ?? []).map((file) => file.name))}
+            />
+            <span className="block text-xs text-slate-500">
+              {selectedFiles.length ? `${selectedFiles.length} file name(s) selected.` : "Image content is not uploaded in demo mode; file names only are recorded."}
+            </span>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className="btn btn-secondary">Save draft</button>
+            <button type="button" onClick={() => saveReport(formRef.current, false)} className="btn btn-primary">Submit for review</button>
+            {message && <span role="status" className="self-center text-xs text-brand-green-700">{message}</span>}
+          </div>
+        </form>
+
+        <section>
+          <h2 className="mb-2 text-sm font-bold text-slate-800">Recent reports</h2>
           <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="label">Weather</label>
-                <select className="input mt-0.5"><option>Sunny, 24°C</option></select>
-              </div>
-              <div>
-                <label className="label">Workforce count</label>
-                <input className="input mt-0.5" defaultValue="48" />
-              </div>
-            </div>
-            <div>
-              <label className="label">Workforce breakdown</label>
-              <input className="input mt-0.5" defaultValue="12 masons, 24 laborers, 12 steel fixers" />
-            </div>
-            <div>
-              <label className="label">Equipment used</label>
-              <input className="input mt-0.5" defaultValue="Tower crane T1, concrete pump, 2 mixers" />
-            </div>
-            <div>
-              <label className="label">Work activities</label>
-              <textarea className="input mt-0.5" rows={3} defaultValue="Floor 8 columns concrete pour completed (12 columns, 18m³ grade 25). Rebar installation for floor 9 slab started on north wing." />
-            </div>
-            <div>
-              <label className="label">Delays / challenges</label>
-              <textarea className="input mt-0.5" rows={2} defaultValue="Crane downtime 90min (mechanical check). Concrete delivery 45min late." />
-            </div>
-            <div>
-              <label className="label">Site photographs (4)</label>
-              <div className="mt-1 grid grid-cols-5 gap-1">
-                {[1, 2, 3, 4].map((n) => (
-                  <div key={n} className="flex aspect-[4/3] items-center justify-center rounded bg-gradient-to-br from-slate-300 to-slate-200 text-[8px] text-slate-500">
-                    Photo {n}
+            {workspace.siteReports.map((report) => {
+              const approval = pendingApproval(report);
+              return (
+                <article key={report.id} className="card p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{report.site}</h3>
+                      <p className="mt-1 text-xs text-slate-500">{report.date} · {report.weather} · {report.workforce} workers</p>
+                    </div>
+                    <span className={`badge ${report.status === "Approved" ? "badge-active" : report.status === "Pending" ? "badge-pending" : "badge-draft"}`}>{report.status}</span>
                   </div>
-                ))}
-                <div className="flex aspect-[4/3] items-center justify-center rounded border border-dashed border-slate-300 bg-slate-100 text-base font-bold text-slate-400">+</div>
-              </div>
-            </div>
-            <div className="rounded-md border-l-2 border-brand-green bg-brand-green-50 px-2 py-1 text-[9px] font-bold text-brand-green-700">
-              No safety incidents today
-            </div>
+                  <p className="mt-3 text-sm text-slate-700">{report.activities}</p>
+                  <p className="mt-2 text-xs text-slate-500">Equipment: {report.equipment || "—"} · Materials: {report.materials || "—"}</p>
+                  {report.attachmentNames.length > 0 && <p className="mt-1 text-xs text-slate-500">Photo files: {report.attachmentNames.join(", ")}</p>}
+                  {approval && (
+                    <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+                      <button type="button" onClick={() => decideApproval(approval.ref, "Rejected")} className="btn btn-danger btn-sm">Return</button>
+                      <button type="button" onClick={() => decideApproval(approval.ref, "Approved")} className="btn btn-primary btn-sm">Approve</button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
-        </div>
-
-        {/* Recent reports */}
-        <div>
-          <div className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700">Recent Reports</div>
-          <div className="tbl">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Site</th>
-                  <th>Workforce</th>
-                  <th>By</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { date: "28 Nov", site: "Tower A · F8", wf: 48, by: "Y.A.", status: "Pending" },
-                  { date: "27 Nov", site: "Tower A · F8", wf: 46, by: "Y.A.", status: "Approved" },
-                  { date: "26 Nov", site: "Tower A · F7", wf: 48, by: "Y.A.", status: "Approved" },
-                  { date: "25 Nov", site: "Tower A · F7", wf: 44, by: "Y.A.", status: "Approved" },
-                  { date: "24 Nov", site: "Tower A · F7", wf: 42, by: "Y.A.", status: "Approved" },
-                  { date: "23 Nov", site: "Tower A · F6", wf: 40, by: "Y.A.", status: "Approved" },
-                  { date: "22 Nov", site: "Tower A · F6", wf: 38, by: "Y.A.", status: "Approved" },
-                ].map((r, i) => (
-                  <tr key={i}>
-                    <td className="text-[9px]">{r.date}</td>
-                    <td>{r.site}</td>
-                    <td className="num">{r.wf}</td>
-                    <td className="text-[9px]">{r.by}</td>
-                    <td>
-                      <span className={`badge badge-${r.status === "Approved" ? "active" : "pending"}`}>{r.status}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </section>
       </div>
+      <p className="text-xs text-slate-500">Reports and review status are browser-demo data. Photo storage, revision history and authorization are not connected to a backend.</p>
     </div>
   );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="block space-y-1"><span className="label">{label}</span>{children}</label>;
 }

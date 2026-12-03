@@ -1,8 +1,24 @@
-import { kpis, projects, organization } from "@/lib/mock-data";
+"use client";
+
+import { useMemo } from "react";
+import { organization } from "@/lib/mock-data";
 import { formatCompact } from "@/lib/utils";
+import { useDemoWorkspace } from "@/lib/demo-workspace";
 import Link from "next/link";
 
 export default function DashboardPage() {
+  const { workspace } = useDemoWorkspace();
+  const kpis = useMemo(() => {
+    const totalApproved = workspace.budgetRows.reduce((sum, row) => sum + row.approved, 0);
+    const totalActual = workspace.budgetRows.reduce((sum, row) => sum + row.actual, 0);
+    return {
+      activeProjects: workspace.projects.filter((project) => project.status === "Active").length,
+      contractValue: workspace.projects.reduce((sum, project) => sum + project.contractValue, 0),
+      budgetUtilization: totalApproved ? Math.round((totalActual / totalApproved) * 100) : 0,
+      pendingApprovals: workspace.approvals.filter((approval) => approval.status === "Pending").length,
+    };
+  }, [workspace]);
+
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -12,30 +28,30 @@ export default function DashboardPage() {
             Company Dashboard
           </h1>
           <p className="mt-0.5 text-[10px] text-slate-500">
-            {organization.name} · {organization.activeProjects} active projects · Last updated 09:42 EAT
+            {organization.name} · {kpis.activeProjects} active projects · Values update with demo activity
           </p>
         </div>
         <div className="flex gap-1.5">
-          <button className="btn btn-secondary btn-sm">Export</button>
-          <button className="btn btn-primary btn-sm">+ New Project</button>
+          <Link className="btn btn-primary" href="/projects">Manage projects</Link>
         </div>
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-4 gap-2">
-        <KpiCard label="Active Projects" value={String(kpis.activeProjects)} delta="▲ 2 vs last month" deltaType="up" />
-        <KpiCard label="Total Contract Value" value={kpis.totalContractValue} delta="▲ ETB 380K" deltaType="up" />
-        <KpiCard label="Budget Utilization" value={`${kpis.budgetUtilization}%`} delta="▼ 4% over plan" deltaType="down" />
-        <KpiCard label="Pending Approvals" value={String(kpis.pendingApprovals)} delta="2 overdue" deltaType="warn" />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <KpiCard label="Active Projects" value={String(kpis.activeProjects)} delta="Current workspace" deltaType="up" />
+        <KpiCard label="Total Contract Value" value={`ETB ${formatCompact(kpis.contractValue)}`} delta="Across current projects" deltaType="up" />
+        <KpiCard label="Budget Utilization" value={`${kpis.budgetUtilization}%`} delta="Actual vs approved budget" deltaType={kpis.budgetUtilization > 100 ? "down" : "up"} />
+        <KpiCard label="Pending Approvals" value={String(kpis.pendingApprovals)} delta="Awaiting review" deltaType="warn" />
       </div>
 
       {/* Projects table + Alerts */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+        <div className="xl:col-span-2">
           <div className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700">
             Active Projects
           </div>
-          <div className="tbl">
+          <div className="overflow-x-auto rounded-lg">
+          <div className="tbl min-w-[650px]">
             <table className="w-full">
               <thead>
                 <tr>
@@ -48,7 +64,7 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {projects.map((p) => (
+                {workspace.projects.slice(0, 5).map((p) => (
                   <tr key={p.id}>
                     <td>
                       <Link href={`/projects/${p.id}`} className="font-bold text-slate-900 hover:text-brand-green">
@@ -57,7 +73,7 @@ export default function DashboardPage() {
                       <div className="text-[8px] text-slate-500">{p.type} · {p.location}</div>
                     </td>
                     <td>
-                      <span className={`badge badge-${p.status === "Active" ? "active" : p.status === "On Hold" ? "pending" : "draft"}`}>
+                      <span className={`badge badge-${p.status === "Active" || p.status === "Completed" || p.status === "Closed" ? "active" : p.status === "On Hold" ? "pending" : "draft"}`}>
                         {p.status}
                       </span>
                     </td>
@@ -82,16 +98,25 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </div>
+          </div>
         </div>
 
         {/* Alerts panel */}
         <div>
           <div className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700">Alerts</div>
           <div className="card space-y-1.5 p-2">
-            <Alert color="red" title="Budget overrun" desc="Bole Skyview · 86% used" />
-            <Alert color="amber" title="Low stock" desc="Cement OPC 42.5 · Kaliti" />
-            <Alert color="amber" title="Approval overdue" desc="PO-2026-118 · 3 days" />
-            <Alert color="green" title="Site report filed" desc="Adama · Today 08:14" />
+            {workspace.budgetRows.filter((row) => row.actual > row.approved).slice(0, 1).map((row) => (
+              <Alert key={row.category} color="red" title="Budget overrun" desc={`${row.category} · ETB ${formatCompact(row.actual - row.approved)} over approved`} />
+            ))}
+            {workspace.warehouseItems.filter((item) => item.status !== "OK").slice(0, 2).map((item) => (
+              <Alert key={item.code} color={item.status === "Critical" ? "red" : "amber"} title={`${item.status} stock`} desc={`${item.name} · ${item.available} ${item.unit}`} />
+            ))}
+            {workspace.approvals.filter((approval) => approval.status === "Pending").slice(0, 2).map((approval) => (
+              <Alert key={approval.ref} color="amber" title="Approval pending" desc={`${approval.ref} · ${approval.age}`} />
+            ))}
+            {workspace.siteReports.filter((report) => report.status === "Approved").slice(0, 1).map((report) => (
+              <Alert key={report.id} color="green" title="Site report approved" desc={`${report.site} · ${report.date}`} />
+            ))}
           </div>
         </div>
       </div>

@@ -1,4 +1,11 @@
+"use client";
+
+import { useState } from "react";
+import { useDemoWorkspace } from "@/lib/demo-workspace";
+
 export default function SettingsPage() {
+  const { resetDemoData } = useDemoWorkspace();
+  const [message, setMessage] = useState("");
   const users = [
     { name: "Selam Tadesse", email: "selam.t@simbatech.com", role: "Company Owner", status: "Active", initials: "ST" },
     { name: "Dawit Girmay", email: "dawit.g@simbatech.com", role: "Procurement Officer", status: "Active", initials: "DG" },
@@ -21,6 +28,8 @@ export default function SettingsPage() {
           <button className="btn btn-primary btn-sm">+ Invite User</button>
         </div>
       </div>
+
+      {message && <p role="status" className="rounded-md bg-brand-green-50 px-3 py-2 text-xs text-brand-green-700">{message}</p>}
 
       <div className="tbl">
         <table className="w-full">
@@ -100,6 +109,25 @@ export default function SettingsPage() {
           <button className="btn btn-tertiary btn-sm mt-3 w-full">Manage Subscription</button>
         </div>
       </div>
+
+      <section className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900">Demo workspace data</h2>
+          <p className="mt-1 text-xs text-slate-500">Reset browser-only changes and restore the sample data. This does not affect a production account.</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm shrink-0"
+          onClick={() => {
+            if (window.confirm("Reset all demo workspace changes in this browser?")) {
+              resetDemoData();
+              setMessage("Demo workspace restored to its sample data.");
+            }
+          }}
+        >
+          Reset demo data
+        </button>
+      </section>
     </div>
   );
 }

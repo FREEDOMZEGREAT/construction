@@ -34,7 +34,7 @@ export type Project = {
   contractValue: number;
   budgetUsed: number;
   progress: number;
-  status: "Active" | "On Hold" | "Completed" | "Draft";
+  status: "Draft" | "Planning" | "Active" | "On Hold" | "Completed" | "Closed" | "Cancelled";
 };
 
 export const projects: Project[] = [
@@ -61,7 +61,7 @@ export const boqSections = [
   {
     id: "s3",
     name: "3. Superstructure",
-    total: 2018420,
+    total: 2019550,
     items: [
       { id: "i1", itemNo: "3.2.1", description: "T16 bars grade 60 — columns", unit: "kg", qty: 8420, rate: 95.5, total: 804110 },
       { id: "i2", itemNo: "3.2.2", description: "T10 bars grade 60 — stirrups", unit: "kg", qty: 3200, rate: 98.0, total: 313600 },
@@ -130,7 +130,7 @@ export const warehouseItems: WarehouseItem[] = [
 
 export type Approval = {
   ref: string;
-  type: "PO" | "MR" | "BUD" | "EXP" | "DSR";
+  type: "PO" | "MR" | "BUD" | "EXP" | "DSR" | "PROG";
   title: string;
   project: string;
   submitter: string;

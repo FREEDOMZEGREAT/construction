@@ -1,32 +1,53 @@
 "use client";
 
 import { currentUser } from "@/lib/mock-data";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 
-export function Topbar({ breadcrumb }: { breadcrumb: React.ReactNode }) {
+const pageTitles: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/projects": "Projects",
+  "/approvals": "Approvals",
+  "/boq": "Bill of Quantities",
+  "/budget": "Budget",
+  "/schedule": "Schedule",
+  "/procurement": "Procurement",
+  "/materials": "Materials",
+  "/site-reports": "Site Reports",
+  "/progress": "Progress",
+  "/expenses": "Expenses",
+  "/reports": "Reports",
+  "/notifications": "Notifications",
+  "/settings": "Users & Settings",
+};
+
+export function Topbar() {
+  const pathname = usePathname();
+  const pageTitle = pageTitles[pathname] ?? (pathname.startsWith("/projects/") ? "Project Details" : "Workspace");
+
   return (
-    <header className="flex h-11 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4">
-      <div className="text-[10px] text-slate-500">{breadcrumb}</div>
-
-      <div className="ml-auto flex w-[200px] items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-[10px] text-slate-400">
-        <span>🔍</span>
-        <span>Search…</span>
-        <kbd className="ml-auto rounded bg-slate-200 px-1 text-[8px]">⌘K</kbd>
+    <header className="flex h-12 flex-shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-2.5 sm:gap-3 sm:px-4">
+      <div className="min-w-0 truncate text-[10px] text-slate-500 sm:text-xs">
+        <span className="hidden text-slate-400 sm:inline">Simbatech Trading PLC / </span>
+        <strong className="font-bold text-slate-900">{pageTitle}</strong>
       </div>
 
-      <button className="relative flex h-7 w-7 items-center justify-center rounded-md bg-brand-amber-50 text-brand-amber-700">
+      <Link href="/projects" className="ml-auto flex min-h-8 min-w-0 items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 text-[10px] text-slate-500 hover:bg-slate-100 sm:ml-auto sm:w-[200px] sm:px-2.5">
+        <span aria-hidden="true">🔍</span>
+        <span className="truncate">Browse projects</span>
+      </Link>
+
+      <Link aria-label="Notifications" href="/notifications" className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-amber-50 text-brand-amber-700">
         🔔
-        <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3 items-center justify-center rounded-full border-1.5 border-white bg-brand-red text-[7px] font-bold text-white">
-          5
-        </span>
-      </button>
+      </Link>
 
-      <button className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-100 text-slate-600">
+      <Link aria-label="Settings" href="/settings" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600">
         ⚙
-      </button>
+      </Link>
 
-      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-brand-green-500 text-[10px] font-bold text-white">
+      <Link aria-label={`Current user: ${currentUser.name}`} href="/settings" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-brand-green-500 text-[10px] font-bold text-white">
         {currentUser.initials}
-      </div>
+      </Link>
     </header>
   );
 }

@@ -1,129 +1,135 @@
-import { warehouseItems } from "@/lib/mock-data";
+"use client";
+
+import { useMemo, useState, type FormEvent } from "react";
 import { formatNumber } from "@/lib/utils";
+import { useDemoWorkspace } from "@/lib/demo-workspace";
 
 export default function MaterialsPage() {
-  const totalValue = warehouseItems.reduce((sum, i) => sum + i.value, 0);
-  const critical = warehouseItems.filter((i) => i.status === "Critical").length;
-  const low = warehouseItems.filter((i) => i.status === "Low").length;
+  const { workspace, receiveMaterial, issueMaterial } = useDemoWorkspace();
+  const [movementType, setMovementType] = useState<"Receipt" | "Issue">("Receipt");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const totalValue = useMemo(
+    () => workspace.warehouseItems.reduce((sum, item) => sum + item.value, 0),
+    [workspace.warehouseItems],
+  );
+  const critical = workspace.warehouseItems.filter((item) => item.status === "Critical").length;
+  const low = workspace.warehouseItems.filter((item) => item.status === "Low").length;
+
+  function submitMovement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const code = String(data.get("material"));
+    const quantity = Number(data.get("quantity"));
+    const project = String(data.get("project")).trim();
+    setError("");
+    setMessage("");
+    try {
+      if (movementType === "Receipt") receiveMaterial(code, quantity, project);
+      else issueMaterial(code, quantity, project);
+      setMessage(`${movementType} recorded. The demo stock balance and movement history have been updated.`);
+      form.reset();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The stock movement could not be recorded.");
+    }
+  }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-end justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-900">Kaliti Main Warehouse</h1>
-          <p className="mt-0.5 text-[10px] text-slate-500">
-            42 materials tracked · {critical} critical · {low} low · Last count 15 Nov 2026
-          </p>
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-slate-900">Materials & warehouse</h1>
+          <p className="mt-1 text-xs text-slate-500">Kaliti Main Warehouse · {workspace.warehouseItems.length} tracked materials · {critical} critical · {low} low stock</p>
         </div>
-        <div className="flex gap-1.5">
-          <span className="badge badge-rejected">{critical} Critical</span>
-          <span className="badge badge-pending">{low} Low</span>
-          <button className="btn btn-tertiary btn-sm">+ Receive</button>
-          <button className="btn btn-primary btn-sm">+ Issue</button>
-        </div>
+        <p className="text-sm font-bold text-slate-700">Stock value: ETB {formatNumber(totalValue)}</p>
       </div>
 
-      <div className="tbl">
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th>Material</th>
-              <th>Code</th>
-              <th className="text-right">Unit</th>
-              <th className="text-right">Available</th>
-              <th className="text-right">Reserved</th>
-              <th className="text-right">Minimum</th>
-              <th className="text-right">Value (ETB)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {warehouseItems.map((item) => (
-              <tr key={item.code}>
-                <td className="font-bold text-slate-900">{item.name}</td>
-                <td className="font-mono text-[9px] text-slate-500">{item.code}</td>
-                <td className="num">{item.unit}</td>
-                <td className="num tnum" style={{ color: item.status === "Critical" ? "#C8102E" : item.status === "Low" ? "#B88A00" : "#334155", fontWeight: 700 }}>
-                  {formatNumber(item.available)}
-                </td>
-                <td className="num tnum">{formatNumber(item.reserved)}</td>
-                <td className="num tnum">{formatNumber(item.minimum)}</td>
-                <td className="num tnum">{formatNumber(item.value)}</td>
-                <td>
-                  <span className={`badge badge-${item.status === "Critical" ? "rejected" : item.status === "Low" ? "pending" : "active"}`}>
-                    {item.status}
-                  </span>
-                </td>
-              </tr>
+      <form onSubmit={submitMovement} className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2 lg:col-span-4">
+          <h2 className="font-display font-bold text-slate-900">Record a stock movement</h2>
+          <p className="mt-1 text-xs text-slate-500">Receipts increase stock. Issues are blocked when available stock is insufficient.</p>
+        </div>
+        <label className="block space-y-1">
+          <span className="label">Movement</span>
+          <select className="input" value={movementType} onChange={(event) => setMovementType(event.target.value === "Issue" ? "Issue" : "Receipt")}>
+            <option value="Receipt">Receipt</option>
+            <option value="Issue">Issue to project</option>
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span className="label">Material</span>
+          <select className="input" name="material" required>
+            {workspace.warehouseItems.map((item) => (
+              <option key={item.code} value={item.code}>{item.name} · {formatNumber(item.available)} {item.unit}</option>
             ))}
-          </tbody>
-        </table>
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span className="label">Quantity</span>
+          <input className="input" type="number" name="quantity" min="0.001" step="0.001" required />
+        </label>
+        <label className="block space-y-1">
+          <span className="label">Project / destination</span>
+          <select className="input" name="project" required>
+            {workspace.projects.map((project) => <option key={project.id}>{project.name}</option>)}
+          </select>
+        </label>
+        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+          <button type="submit" className="btn btn-primary">Record {movementType.toLowerCase()}</button>
+          {error && <span role="alert" className="text-sm text-brand-red-700">{error}</span>}
+          {message && <span role="status" className="text-sm text-brand-green-700">{message}</span>}
+        </div>
+      </form>
+
+      <div className="overflow-x-auto rounded-lg">
+        <div className="tbl min-w-[790px]">
+          <table className="w-full">
+            <thead>
+              <tr><th>Material</th><th>Code</th><th>Unit</th><th className="text-right">Available</th><th className="text-right">Reserved</th><th className="text-right">Minimum</th><th className="text-right">Value (ETB)</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {workspace.warehouseItems.map((item) => (
+                <tr key={item.code}>
+                  <td className="font-bold text-slate-900">{item.name}</td>
+                  <td className="font-mono text-xs text-slate-500">{item.code}</td>
+                  <td>{item.unit}</td>
+                  <td className={`num font-bold ${item.status === "Critical" ? "text-brand-red-700" : item.status === "Low" ? "text-brand-amber-700" : ""}`}>{formatNumber(item.available)}</td>
+                  <td className="num">{formatNumber(item.reserved)}</td>
+                  <td className="num">{formatNumber(item.minimum)}</td>
+                  <td className="num">{formatNumber(item.value)}</td>
+                  <td><span className={`badge ${item.status === "Critical" ? "badge-rejected" : item.status === "Low" ? "badge-pending" : "badge-active"}`}>{item.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Summary + Movements */}
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <div className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700">Recent Stock Movements</div>
-          <div className="tbl">
+      <div>
+        <h2 className="mb-2 text-sm font-bold text-slate-800">Stock movement history</h2>
+        <div className="overflow-x-auto rounded-lg">
+          <div className="tbl min-w-[560px]">
             <table className="w-full">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Material</th>
-                  <th className="text-right">Qty</th>
-                  <th>User</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Date</th><th>Type</th><th>Material</th><th>Project / destination</th><th className="text-right">Quantity</th></tr></thead>
               <tbody>
-                <tr>
-                  <td className="text-[9px]">28 Nov</td>
-                  <td><span className="badge badge-pending" style={{fontSize: "7.5px"}}>Issue</span></td>
-                  <td>T16 Steel → Bole Skyview</td>
-                  <td className="num tnum text-brand-red">-1,200</td>
-                  <td className="text-[9px]">S.T.</td>
-                </tr>
-                <tr>
-                  <td className="text-[9px]">27 Nov</td>
-                  <td><span className="badge badge-active" style={{fontSize: "7.5px"}}>Receipt</span></td>
-                  <td>Cement ← PO-2026-114</td>
-                  <td className="num tnum text-brand-green">+400</td>
-                  <td className="text-[9px]">D.G.</td>
-                </tr>
-                <tr>
-                  <td className="text-[9px]">26 Nov</td>
-                  <td><span className="badge badge-pending" style={{fontSize: "7.5px"}}>Transfer</span></td>
-                  <td>Sand → Bole Site</td>
-                  <td className="num tnum text-brand-amber-700">-8</td>
-                  <td className="text-[9px]">M.H.</td>
-                </tr>
+                {workspace.stockMovements.map((movement) => (
+                  <tr key={movement.id}>
+                    <td>{movement.date}</td>
+                    <td><span className={`badge ${movement.type === "Receipt" ? "badge-active" : "badge-pending"}`}>{movement.type}</span></td>
+                    <td>{movement.material}</td>
+                    <td>{movement.project}</td>
+                    <td className="num">{movement.type === "Issue" ? "−" : "+"}{formatNumber(movement.quantity)}</td>
+                  </tr>
+                ))}
+                {workspace.stockMovements.length === 0 && <tr><td colSpan={5} className="text-center text-slate-500">No stock movements recorded.</td></tr>}
               </tbody>
             </table>
           </div>
         </div>
-
-        <div>
-          <div className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700">Warehouse Summary</div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="card p-2.5">
-              <div className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Total Stock Value</div>
-              <div className="mt-1 font-display text-base font-extrabold text-slate-900 tnum">
-                ETB {formatNumber(totalValue)}
-              </div>
-              <div className="text-[9px] text-slate-500">8 SKUs shown</div>
-            </div>
-            <div className="card p-2.5">
-              <div className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Pending Receipts</div>
-              <div className="mt-1 font-display text-base font-extrabold text-slate-900">3</div>
-              <div className="text-[9px] text-slate-500">ETB 369,600</div>
-            </div>
-          </div>
-          <div className="mt-2 rounded-md border-l-2 border-brand-red bg-brand-red-50 px-2 py-1.5 text-[9.5px] text-brand-red-700">
-            <div className="font-bold">2 critical stockouts</div>
-            <div className="text-slate-600">Cement + Sand below minimum. Issue blocked.</div>
-          </div>
-        </div>
       </div>
+      <p className="text-xs text-slate-500">Inventory transactions are demo-only. Posted stock transactions and tenant-scoped audit history require the backend.</p>
     </div>
   );
 }

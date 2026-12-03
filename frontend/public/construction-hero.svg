@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="144" y1="52" x2="1056" y2="856" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FAF6"/>
+      <stop offset=".58" stop-color="#E7F0E9"/>
+      <stop offset="1" stop-color="#D7E5D9"/>
+    </linearGradient>
+    <linearGradient id="building" x1="650" y1="180" x2="650" y2="763" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FBF8"/>
+      <stop offset="1" stop-color="#CFDCD1"/>
+    </linearGradient>
+    <linearGradient id="greenGlass" x1="723" y1="280" x2="990" y2="651" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9D2C0"/>
+      <stop offset="1" stop-color="#7FA58B"/>
+    </linearGradient>
+    <linearGradient id="crane" x1="538" y1="77" x2="801" y2="517" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E5A900"/>
+      <stop offset="1" stop-color="#BE7F00"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="594" y1="691" x2="595" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BACDBD"/>
+      <stop offset="1" stop-color="#DCE8DE"/>
+    </linearGradient>
+    <filter id="shadow" x="48" y="426" width="513" height="363" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="16"/>
+      <feGaussianBlur stdDeviation="18"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.12 0 0 0 0 0.2 0 0 0 0 0.14 0 0 0 0.15 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="smallShadow" x="803" y="550" width="352" height="211" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="10"/>
+      <feGaussianBlur stdDeviation="12"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.12 0 0 0 0 0.2 0 0 0 0 0.14 0 0 0 0.14 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#799A80" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" rx="36" fill="url(#sky)"/>
+  <rect width="1200" height="900" rx="36" fill="url(#grid)"/>
+  <circle cx="1018" cy="158" r="77" fill="#F4B400" fill-opacity=".16"/>
+  <circle cx="1018" cy="158" r="51" fill="#F4B400" fill-opacity=".22"/>
+  <path d="M0 694c151-40 243-24 365 3 165 36 319-15 464-21 130-5 218 28 371 9v215H0V694Z" fill="url(#ground)"/>
+
+  <g opacity=".65">
+    <path d="M911 451h89v241h-89z" fill="#AABDAE"/>
+    <path d="M925 476h15v22h-15zm32 0h15v22h-15zm-32 40h15v22h-15zm32 0h15v22h-15zm-32 40h15v22h-15zm32 0h15v22h-15zm-32 40h15v22h-15zm32 0h15v22h-15zm-32 40h15v22h-15zm32 0h15v22h-15z" fill="#EDF4EF"/>
+    <path d="M1025 508h97v184h-97z" fill="#9DB4A1"/>
+    <path d="M1041 528h17v20h-17zm33 0h17v20h-17zm33 0h2v20h-2zm-66 37h17v20h-17zm33 0h17v20h-17zm33 0h2v20h-2zm-66 37h17v20h-17zm33 0h17v20h-17zm33 0h2v20h-2zm-66 37h17v20h-17zm33 0h17v20h-17zm33 0h2v20h-2z" fill="#E8F0E9"/>
+  </g>
+
+  <g>
+    <path d="M658 235 800 283v399H658V235Z" fill="url(#greenGlass)"/>
+    <path d="m658 235 142 48-27 21-115-39v-30Z" fill="#72977C"/>
+    <path d="M800 283h179v399H800V283Z" fill="url(#building)"/>
+    <path d="M800 283h179v27H800v-27Z" fill="#EFF4EF"/>
+    <path d="M800 358h179v18H800zm0 76h179v18H800zm0 76h179v18H800zm0 76h179v18H800z" fill="#B5C9B9"/>
+    <path d="M823 322h32v24h-32zm51 0h32v24h-32zm51 0h32v24h-32zm-102 75h32v24h-32zm51 0h32v24h-32zm51 0h32v24h-32zm-102 75h32v24h-32zm51 0h32v24h-32zm51 0h32v24h-32zm-102 75h32v24h-32zm51 0h32v24h-32zm51 0h32v24h-32zm-102 75h32v24h-32zm51 0h32v24h-32zm51 0h32v24h-32z" fill="#C5D8C9"/>
+    <path d="M682 307h24v34h-24zm43 15h24v34h-24zm-43 57h24v34h-24zm43 15h24v34h-24zm-43 57h24v34h-24zm43 15h24v34h-24zm-43 57h24v34h-24zm43 15h24v34h-24zm-43 57h24v34h-24zm43 15h24v34h-24z" fill="#E3EEE5" fill-opacity=".85"/>
+    <path d="M642 682h359v27H642z" fill="#8AA58E"/>
+    <path d="M681 709h316v14H681z" fill="#A8BDAA"/>
+  </g>
+
+  <g stroke="url(#crane)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M558 153v529"/>
+    <path d="M528 682h61"/>
+    <path d="m535 216 23-63 23 63"/>
+    <path d="M558 153h336"/>
+    <path d="M558 153 676 88h202"/>
+    <path d="m558 153 105 53h182"/>
+    <path d="M878 153v51"/>
+    <path d="M644 153v49"/>
+    <path d="m558 218 32 464m-32-464-32 464m51-401h-38m68 111h-60m79 111h-94m110 111H506"/>
+  </g>
+  <g stroke="#BE7F00" stroke-width="5" stroke-linecap="round" opacity=".8">
+    <path d="m598 131 25 22m-1-45 16 45m39-56v56m42-56v56m43-56v56m42-56v56m42-56v56"/>
+  </g>
+  <path d="M894 153v114" stroke="#BE7F00" stroke-width="6" stroke-linecap="round"/>
+  <path d="M882 266h24l-12 22-12-22Z" fill="#BE7F00"/>
+  <path d="M643 682h356" stroke="#5C8064" stroke-width="7" stroke-linecap="round"/>
+
+  <g opacity=".7">
+    <path d="M104 695c7-21 21-31 34-31 13 0 28 10 34 31h-68Z" fill="#527F5B"/>
+    <path d="M128 695c-2-34 2-59 10-76" stroke="#527F5B" stroke-width="7" stroke-linecap="round"/>
+    <path d="M112 652c-15-16-16-31-7-40 18 2 28 12 30 30m18 8c14-15 27-16 36-8-2 17-11 27-31 31" fill="#6D9A73"/>
+    <path d="M1072 694c6-18 17-27 29-27s24 9 29 27h-58Z" fill="#527F5B"/>
+    <path d="M1092 694c-2-30 2-51 9-66" stroke="#527F5B" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1079 656c-13-14-14-26-8-34 16 1 24 10 26 25m15 6c12-12 23-13 30-7-1 14-9 23-26 26" fill="#6D9A73"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="84" y="462" width="441" height="263" rx="20" fill="white"/>
+    <rect x="84.5" y="462.5" width="440" height="262" rx="19.5" stroke="#DDE7DF"/>
+    <circle cx="118" cy="498" r="14" fill="#E6F4EC"/>
+    <path d="M113 502v-8l5-3 5 3v8m-8 0v-5h6v5m-8 0h10" stroke="#0E7C3A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="144" y="495" fill="#14231A" font-family="Arial,sans-serif" font-size="15" font-weight="700">Project overview</text>
+    <text x="144" y="513" fill="#839187" font-family="Arial,sans-serif" font-size="10">BOLE SKYVIEW TOWER · ADDIS ABABA</text>
+    <rect x="413" y="484" width="82" height="25" rx="12.5" fill="#E6F4EC"/>
+    <circle cx="427" cy="496.5" r="3" fill="#0E7C3A"/>
+    <text x="436" y="500" fill="#0A6B30" font-family="Arial,sans-serif" font-size="10" font-weight="700">On track</text>
+    <path d="M104 536h401" stroke="#EDF1ED"/>
+    <text x="108" y="565" fill="#87938A" font-family="Arial,sans-serif" font-size="10" font-weight="700">BUDGET USED</text>
+    <text x="108" y="597" fill="#14231A" font-family="Arial,sans-serif" font-size="27" font-weight="700">ETB 1.55M</text>
+    <text x="108" y="615" fill="#87938A" font-family="Arial,sans-serif" font-size="10">of ETB 1.80M total</text>
+    <rect x="108" y="630" width="174" height="8" rx="4" fill="#E9EFEB"/>
+    <rect x="108" y="630" width="135" height="8" rx="4" fill="#0E7C3A"/>
+    <text x="108" y="663" fill="#0A6B30" font-family="Arial,sans-serif" font-size="11" font-weight="700">86% utilized</text>
+    <text x="108" y="685" fill="#87938A" font-family="Arial,sans-serif" font-size="9">Updated just now</text>
+    <text x="316" y="565" fill="#87938A" font-family="Arial,sans-serif" font-size="10" font-weight="700">SITE PROGRESS</text>
+    <path d="M316 647V581m44 66v-34m43 34v-48m43 48v-62m43 62v-79" stroke="#C7D9CB" stroke-width="17" stroke-linecap="round"/>
+    <path d="M316 632v15m44-27v27m43-42v42m43-56v56m43-73v73" stroke="#0E7C3A" stroke-width="17" stroke-linecap="round"/>
+    <path d="m318 613 41-15 43 4 43-25 43-15" stroke="#0A6B30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="318" cy="613" r="4" fill="white" stroke="#0A6B30" stroke-width="2"/>
+    <circle cx="359" cy="598" r="4" fill="white" stroke="#0A6B30" stroke-width="2"/>
+    <circle cx="402" cy="602" r="4" fill="white" stroke="#0A6B30" stroke-width="2"/>
+    <circle cx="445" cy="577" r="4" fill="white" stroke="#0A6B30" stroke-width="2"/>
+    <circle cx="488" cy="562" r="4" fill="white" stroke="#0A6B30" stroke-width="2"/>
+    <text x="316" y="685" fill="#0A6B30" font-family="Arial,sans-serif" font-size="11" font-weight="700">64% complete</text>
+  </g>
+
+  <g filter="url(#smallShadow)">
+    <rect x="837" y="572" width="284" height="139" rx="18" fill="white"/>
+    <rect x="837.5" y="572.5" width="283" height="138" rx="17.5" stroke="#E1E9E2"/>
+    <rect x="858" y="594" width="39" height="39" rx="12" fill="#FEF5D8"/>
+    <path d="M870 618v-8m8 8v-15m8 15v-11" stroke="#B88A00" stroke-width="3" stroke-linecap="round"/>
+    <text x="912" y="605" fill="#87938A" font-family="Arial,sans-serif" font-size="10" font-weight="700">THIS MONTH</text>
+    <text x="912" y="625" fill="#14231A" font-family="Arial,sans-serif" font-size="14" font-weight="700">Work moving forward</text>
+    <path d="M858 650h242" stroke="#EDF1ED"/>
+    <circle cx="869" cy="677" r="5" fill="#0E7C3A"/>
+    <text x="883" y="681" fill="#425148" font-family="Arial,sans-serif" font-size="10">Materials received on site</text>
+    <path d="m1058 677 4 4 8-9" stroke="#0E7C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="869" cy="699" r="5" fill="#F4B400"/>
+    <text x="883" y="703" fill="#425148" font-family="Arial,sans-serif" font-size="10">Next approval ready to review</text>
+  </g>
+
+  <path d="M0 829c142-21 273 35 405 17 166-24 259-6 388 9 167 20 244-14 407-6v51H0v-71Z" fill="#EFF5F0" fill-opacity=".75"/>
+</svg>
