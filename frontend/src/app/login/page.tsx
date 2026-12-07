@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { startDemoSession } from "@/lib/demo-auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -9,15 +11,19 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    // Demo: just redirect to dashboard
-    setTimeout(() => {
+    try {
+      startDemoSession();
       router.push("/dashboard");
-    }, 600);
+    } catch (reason) {
+      console.error("Unable to start browser demo session.", reason);
+      setError("A demo session could not be started. Check browser storage and try again.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -62,7 +68,11 @@ export default function LoginPage() {
             <span className="font-display text-base font-extrabold text-slate-900">Simbatech Construct</span>
           </div>
           <h2 className="font-display text-xl font-extrabold text-slate-900">Sign in to your workspace</h2>
-          <p className="mt-1 text-sm text-slate-500">Enter your email and password to continue.</p>
+          <p className="mt-1 text-sm text-slate-500">Enter an email or username and password to continue.</p>
+
+          <p className="mt-4 rounded-md border border-brand-amber-100 bg-brand-amber-50 px-3 py-2 text-xs leading-5 text-brand-amber-700">
+            Demo sign-in only: credentials are not verified or sent to a server. Do not enter a real password.
+          </p>
 
           <div className="mt-6 space-y-3">
             <label className="block">
@@ -81,13 +91,13 @@ export default function LoginPage() {
             <label className="block">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-700">Password</span>
-                <button
-                  type="button"
-                  onClick={() => setNotice("Password reset instructions can be requested from your workspace administrator.")}
-                  className="text-xs font-semibold text-brand-green"
-                >
-                  Forgot?
-                </button>
+                <Link
+                    href="/forgot-password"
+                    onClick={() => setError("")}
+                    className="text-xs font-semibold text-brand-green"
+                  >
+                    Forgot?
+                  </Link>
               </div>
               <div className="relative mt-1">
                 <input
@@ -112,14 +122,9 @@ export default function LoginPage() {
             </label>
           </div>
 
-          <label className="mt-4 flex items-center gap-2 text-xs text-slate-700">
-            <input type="checkbox" className="rounded border-slate-300" defaultChecked />
-            Remember this device for 30 days
-          </label>
-
-          {notice && (
-            <p role="status" className="mt-4 rounded-md border border-brand-amber-100 bg-brand-amber-50 px-3 py-2 text-xs text-brand-amber-700">
-              {notice}
+          {error && (
+            <p role="alert" className="mt-4 rounded-md border border-brand-red-100 bg-brand-red-50 px-3 py-2 text-xs text-brand-red-700">
+              {error}
             </p>
           )}
 
@@ -128,7 +133,7 @@ export default function LoginPage() {
             disabled={loading}
             className="mt-5 w-full rounded-md bg-brand-green px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-green-500 disabled:opacity-60"
           >
-            {loading ? "Signing in…" : "Sign in"}
+            {loading ? "Starting demo…" : "Continue to demo"}
           </button>
 
           <p className="mt-5 text-center text-xs text-slate-500">

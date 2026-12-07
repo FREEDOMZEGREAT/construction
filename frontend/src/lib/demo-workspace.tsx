@@ -25,6 +25,7 @@ import {
   type Project,
   type WarehouseItem,
 } from "@/lib/mock-data";
+import { roleDefinitions, type RoleKey } from "@/lib/rbac-catalog";
 
 const storageKey = "simbatech-construct-demo-v1";
 
@@ -37,8 +38,73 @@ export type BoqSection = {
 
 export type DemoProject = Project & {
   client?: string;
+  description?: string;
+  contractReference?: string;
+  currency?: string;
   startDate?: string;
   plannedFinish?: string;
+  branch?: string;
+  costCenter?: string;
+  archivedAt?: string;
+};
+
+export type DemoOrganization = {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  website: string;
+  country: string;
+  currency: string;
+  timeZone: string;
+  dateFormat: string;
+  language: string;
+  logoFileName: string;
+};
+
+export type DemoUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: RoleKey;
+  status: "Active" | "Inactive" | "Pending";
+};
+
+export type OrganizationUnit = {
+  id: string;
+  name: string;
+  code?: string;
+  location?: string;
+};
+
+export type ProjectSite = {
+  id: string;
+  projectId: string;
+  name: string;
+  location: string;
+};
+
+export type ProjectTeamMember = {
+  id: string;
+  projectId: string;
+  userId: string;
+  role: RoleKey;
+};
+
+export type ProjectStakeholder = {
+  id: string;
+  projectId: string;
+  name: string;
+  email: string;
+  type: "Client" | "Consultant" | "Subcontractor" | "Supplier" | "Other";
+};
+
+export type ProjectActivity = {
+  id: string;
+  projectId: string;
+  action: string;
+  summary: string;
+  occurredAt: string;
 };
 
 export type DemoApproval = Approval & {
@@ -92,7 +158,16 @@ export type StockMovement = {
 };
 
 export type WorkspaceState = {
+  organization: DemoOrganization;
+  users: DemoUser[];
+  departments: OrganizationUnit[];
+  branches: OrganizationUnit[];
+  costCenters: OrganizationUnit[];
   projects: DemoProject[];
+  projectSites: ProjectSite[];
+  projectTeamMembers: ProjectTeamMember[];
+  projectStakeholders: ProjectStakeholder[];
+  projectActivities: ProjectActivity[];
   boqSections: BoqSection[];
   budgetRows: BudgetRow[];
   warehouseItems: WarehouseItem[];
@@ -106,7 +181,7 @@ export type WorkspaceState = {
 };
 
 type NewProject = Pick<DemoProject, "name" | "type" | "location" | "contractValue"> &
-  Partial<Pick<DemoProject, "client" | "startDate" | "plannedFinish">>;
+  Partial<Pick<DemoProject, "client" | "description" | "contractReference" | "currency" | "startDate" | "plannedFinish" | "branch" | "costCenter">>;
 
 type NewSiteReport = Omit<SiteReport, "id" | "status">;
 type NewMaterialRequest = Omit<MaterialRequest, "id" | "ref" | "status">;
@@ -116,6 +191,16 @@ type WorkspaceContextValue = {
   hydrated: boolean;
   persistenceError: string;
   createProject: (input: NewProject) => DemoProject;
+  updateProject: (id: string, updates: Partial<Pick<DemoProject, "name" | "type" | "location" | "client" | "description" | "contractReference" | "contractValue" | "currency" | "startDate" | "plannedFinish" | "status">>) => void;
+  archiveProject: (id: string) => void;
+  addProjectSite: (projectId: string, name: string, location: string) => void;
+  addProjectTeamMember: (projectId: string, userId: string, role: RoleKey) => void;
+  addProjectStakeholder: (projectId: string, name: string, email: string, type: ProjectStakeholder["type"]) => void;
+  updateOrganization: (organization: DemoOrganization) => void;
+  addOrganizationUnit: (kind: "departments" | "branches" | "costCenters", input: Omit<OrganizationUnit, "id">) => void;
+  inviteUser: (input: Pick<DemoUser, "name" | "email" | "role">) => void;
+  setUserRole: (id: string, role: RoleKey) => void;
+  setUserStatus: (id: string, status: DemoUser["status"]) => void;
   addBoqItem: (sectionId: string, input: Omit<BoqItem, "id" | "itemNo" | "total">) => void;
   createMaterialRequest: (request: NewMaterialRequest) => void;
   requestBudgetRevision: (category: string, amount: number, reason: string) => void;
@@ -129,7 +214,48 @@ type WorkspaceContextValue = {
 };
 
 const initialState: WorkspaceState = {
+  organization: {
+    name: "Simbatech Trading PLC",
+    email: "info@simbatech.com",
+    phone: "+251 11 000 0000",
+    address: "Addis Ababa, Ethiopia",
+    website: "",
+    country: "Ethiopia",
+    currency: "ETB",
+    timeZone: "Africa/Addis_Ababa",
+    dateFormat: "YYYY-MM-DD",
+    language: "English",
+    logoFileName: "",
+  },
+  users: [
+    { id: "u1", name: "Netsanet Degu", email: "netsanet.d@simbatechconstruct.com", role: "company_owner", status: "Active" },
+    { id: "u2", name: "Dawit Girmay", email: "dawit.g@simbatech.com", role: "procurement_officer", status: "Active" },
+    { id: "u3", name: "Meron Haile", email: "meron.h@simbatech.com", role: "quantity_surveyor", status: "Active" },
+    { id: "u4", name: "Yonas Alemu", email: "yonas.a@simbatech.com", role: "project_engineer", status: "Active" },
+    { id: "u5", name: "Hanna Bekele", email: "hanna.b@simbatech.com", role: "finance_officer", status: "Active" },
+    { id: "u6", name: "Abel Kebede", email: "abel.k@simbatech.com", role: "hr_workforce_officer", status: "Active" },
+    { id: "u7", name: "Tigist Worku", email: "tigist.w@simbatech.com", role: "storekeeper", status: "Inactive" },
+  ],
+  departments: [
+    { id: "department-1", name: "Construction" },
+    { id: "department-2", name: "Finance" },
+  ],
+  branches: [
+    { id: "branch-1", name: "Addis Ababa Head Office", location: "Addis Ababa" },
+  ],
+  costCenters: [
+    { id: "cost-center-1", code: "CC-001", name: "General Projects" },
+  ],
   projects: initialProjects.map((project) => ({ ...project })),
+  projectSites: initialProjects.map((project) => ({
+    id: `${project.id}-site-1`,
+    projectId: project.id,
+    name: "Primary Site",
+    location: project.location,
+  })),
+  projectTeamMembers: [],
+  projectStakeholders: [],
+  projectActivities: [],
   boqSections: initialBoqSections.map((section) => ({
     ...section,
     items: section.items.map((item) => ({ ...item })),
@@ -155,22 +281,39 @@ const initialState: WorkspaceState = {
   version: 1,
 };
 
-function isWorkspaceState(value: unknown): value is WorkspaceState {
-  if (!value || typeof value !== "object") return false;
+function normalizeWorkspaceState(value: unknown): WorkspaceState | null {
+  if (!value || typeof value !== "object") return null;
   const state = value as Partial<WorkspaceState>;
-  return (
-    state.version === 1 &&
-    Array.isArray(state.projects) &&
-    Array.isArray(state.boqSections) &&
-    Array.isArray(state.budgetRows) &&
-    Array.isArray(state.warehouseItems) &&
-    Array.isArray(state.approvals) &&
-    Array.isArray(state.expenses) &&
-    Array.isArray(state.progressItems) &&
-    Array.isArray(state.siteReports) &&
-    Array.isArray(state.stockMovements) &&
-    Array.isArray(state.materialRequests)
-  );
+  if (
+    state.version !== 1 ||
+    !Array.isArray(state.projects) ||
+    !Array.isArray(state.boqSections) ||
+    !Array.isArray(state.budgetRows) ||
+    !Array.isArray(state.warehouseItems) ||
+    !Array.isArray(state.approvals) ||
+    !Array.isArray(state.expenses) ||
+    !Array.isArray(state.progressItems) ||
+    !Array.isArray(state.siteReports) ||
+    !Array.isArray(state.stockMovements) ||
+    !Array.isArray(state.materialRequests)
+  ) return null;
+
+  const savedOrganization = state.organization && typeof state.organization === "object"
+    ? { ...initialState.organization, ...state.organization }
+    : initialState.organization;
+  return {
+    ...initialState,
+    ...state,
+    organization: savedOrganization,
+    users: Array.isArray(state.users) ? state.users : initialState.users,
+    departments: Array.isArray(state.departments) ? state.departments : initialState.departments,
+    branches: Array.isArray(state.branches) ? state.branches : initialState.branches,
+    costCenters: Array.isArray(state.costCenters) ? state.costCenters : initialState.costCenters,
+    projectSites: Array.isArray(state.projectSites) ? state.projectSites : initialState.projectSites,
+    projectTeamMembers: Array.isArray(state.projectTeamMembers) ? state.projectTeamMembers : [],
+    projectStakeholders: Array.isArray(state.projectStakeholders) ? state.projectStakeholders : [],
+    projectActivities: Array.isArray(state.projectActivities) ? state.projectActivities : [],
+  };
 }
 
 function createReference(prefix: string, sequence: number) {
@@ -189,10 +332,11 @@ export function DemoWorkspaceProvider({ children }: { children: ReactNode }) {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
-        if (isWorkspaceState(parsed)) {
+        const restored = normalizeWorkspaceState(parsed);
+        if (restored) {
           // Browser storage is only available after hydration; restore it once before mutations.
           // eslint-disable-next-line react-hooks/set-state-in-effect
-          setWorkspace(parsed);
+          setWorkspace(restored);
         } else {
           setPersistenceError("Saved demo data is invalid. The sample workspace has been restored.");
         }
@@ -216,18 +360,240 @@ export function DemoWorkspaceProvider({ children }: { children: ReactNode }) {
   }, [hydrated, workspace]);
 
   const createProject = useCallback((input: NewProject) => {
+    const existingReferences = new Set(workspace.projects.map((project) => project.ref));
+    let sequence = workspace.projects.length + 1;
+    let ref = createReference("PRJ", sequence);
+    while (existingReferences.has(ref)) {
+      sequence += 1;
+      ref = createReference("PRJ", sequence);
+    }
+    const id = crypto.randomUUID();
     const project: DemoProject = {
       ...input,
-      id: crypto.randomUUID(),
-      ref: createReference("PRJ", workspace.projects.length + 1),
+      id,
+      ref,
       pm: "You",
       budgetUsed: 0,
       progress: 0,
       status: "Planning",
+      currency: input.currency ?? workspace.organization.currency,
     };
-    setWorkspace((current) => ({ ...current, projects: [project, ...current.projects] }));
+    setWorkspace((current) => ({
+      ...current,
+      projects: [project, ...current.projects],
+      projectSites: [{
+        id: crypto.randomUUID(),
+        projectId: id,
+        name: "Primary Site",
+        location: project.location,
+      }, ...current.projectSites],
+      projectActivities: [{
+        id: crypto.randomUUID(),
+        projectId: id,
+        action: "Project created",
+        summary: `${project.ref} created in the browser demo.`,
+        occurredAt: new Date().toISOString(),
+      }, ...current.projectActivities],
+    }));
     return project;
-  }, [workspace.projects.length]);
+  }, [workspace.organization.currency, workspace.projects]);
+
+  const updateProject = useCallback((
+    id: string,
+    updates: Partial<Pick<DemoProject, "name" | "type" | "location" | "client" | "description" | "contractReference" | "contractValue" | "currency" | "startDate" | "plannedFinish" | "status">>,
+  ) => {
+    setWorkspace((current) => {
+      const project = current.projects.find((item) => item.id === id);
+      if (!project || project.archivedAt) throw new Error("Project is not available for editing.");
+      const updatedProject = { ...project, ...updates };
+      return {
+        ...current,
+        projects: current.projects.map((item) => item.id === id ? updatedProject : item),
+        projectActivities: [{
+          id: crypto.randomUUID(),
+          projectId: id,
+          action: "Project details updated",
+          summary: `Updated ${Object.keys(updates).join(", ")}.`,
+          occurredAt: new Date().toISOString(),
+        }, ...current.projectActivities],
+      };
+    });
+  }, []);
+
+  const archiveProject = useCallback((id: string) => {
+    setWorkspace((current) => {
+      const project = current.projects.find((item) => item.id === id);
+      if (!project) throw new Error("Project could not be found.");
+      if (project.archivedAt) return current;
+      const archivedAt = new Date().toISOString();
+      return {
+        ...current,
+        projects: current.projects.map((item) =>
+          item.id === id ? { ...item, status: "Closed", archivedAt } : item,
+        ),
+        projectActivities: [{
+          id: crypto.randomUUID(),
+          projectId: id,
+          action: "Project archived",
+          summary: `${project.ref} was archived and retained for historical reporting.`,
+          occurredAt: archivedAt,
+        }, ...current.projectActivities],
+      };
+    });
+  }, []);
+
+  const addProjectSite = useCallback((projectId: string, name: string, location: string) => {
+    const normalizedName = name.trim();
+    const normalizedLocation = location.trim();
+    if (!normalizedName || !normalizedLocation) throw new Error("Enter a site name and location.");
+    setWorkspace((current) => {
+      const project = current.projects.find((item) => item.id === projectId);
+      if (!project || project.archivedAt) throw new Error("Project is not available for site updates.");
+      if (current.projectSites.some((site) => site.projectId === projectId && site.name.toLowerCase() === normalizedName.toLowerCase())) {
+        throw new Error("This project already has a site with that name.");
+      }
+      const site: ProjectSite = { id: crypto.randomUUID(), projectId, name: normalizedName, location: normalizedLocation };
+      return {
+        ...current,
+        projectSites: [site, ...current.projectSites],
+        projectActivities: [{
+          id: crypto.randomUUID(),
+          projectId,
+          action: "Project site added",
+          summary: `${site.name} · ${site.location}`,
+          occurredAt: new Date().toISOString(),
+        }, ...current.projectActivities],
+      };
+    });
+  }, []);
+
+  const addProjectTeamMember = useCallback((projectId: string, userId: string, role: RoleKey) => {
+    setWorkspace((current) => {
+      const user = current.users.find((item) => item.id === userId && item.status === "Active");
+      const project = current.projects.find((item) => item.id === projectId && !item.archivedAt);
+      if (!user || !project) throw new Error("Choose an active user and an open project.");
+      if (current.projectTeamMembers.some((member) => member.projectId === projectId && member.userId === userId && member.role === role)) {
+        throw new Error("This user already has that role on the project.");
+      }
+      const member: ProjectTeamMember = { id: crypto.randomUUID(), projectId, userId, role };
+      return {
+        ...current,
+        projectTeamMembers: [member, ...current.projectTeamMembers],
+        projectActivities: [{
+          id: crypto.randomUUID(),
+          projectId,
+          action: "Project team updated",
+          summary: `${user.name} assigned as ${role.replaceAll("_", " ")}.`,
+          occurredAt: new Date().toISOString(),
+        }, ...current.projectActivities],
+      };
+    });
+  }, []);
+
+  const addProjectStakeholder = useCallback((
+    projectId: string,
+    name: string,
+    email: string,
+    type: ProjectStakeholder["type"],
+  ) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedName = name.trim();
+    if (!normalizedName || !normalizedEmail) throw new Error("Enter the stakeholder name and email.");
+    setWorkspace((current) => {
+      const project = current.projects.find((item) => item.id === projectId && !item.archivedAt);
+      if (!project) throw new Error("Project is not available for stakeholder updates.");
+      if (current.projectStakeholders.some((stakeholder) => stakeholder.projectId === projectId && stakeholder.email.toLowerCase() === normalizedEmail)) {
+        throw new Error("This stakeholder is already listed on the project.");
+      }
+      const stakeholder: ProjectStakeholder = {
+        id: crypto.randomUUID(),
+        projectId,
+        name: normalizedName,
+        email: normalizedEmail,
+        type,
+      };
+      return {
+        ...current,
+        projectStakeholders: [stakeholder, ...current.projectStakeholders],
+        projectActivities: [{
+          id: crypto.randomUUID(),
+          projectId,
+          action: "Project stakeholder added",
+          summary: `${stakeholder.name} · ${stakeholder.type}`,
+          occurredAt: new Date().toISOString(),
+        }, ...current.projectActivities],
+      };
+    });
+  }, []);
+
+  const updateOrganization = useCallback((organization: DemoOrganization) => {
+    if (!organization.name.trim() || !organization.email.trim()) {
+      throw new Error("Company name and business email are required.");
+    }
+    setWorkspace((current) => ({ ...current, organization: { ...organization, name: organization.name.trim(), email: organization.email.trim().toLowerCase() } }));
+  }, []);
+
+  const addOrganizationUnit = useCallback((
+    kind: "departments" | "branches" | "costCenters",
+    input: Omit<OrganizationUnit, "id">,
+  ) => {
+    const name = input.name.trim();
+    if (!name) throw new Error("Enter a name for this organization unit.");
+    if (kind === "costCenters" && !input.code?.trim()) throw new Error("Enter a cost center code.");
+    setWorkspace((current) => {
+      const existing = current[kind];
+      const duplicate = existing.some((item) => item.name.toLowerCase() === name.toLowerCase()) ||
+        (kind === "costCenters" && existing.some((item) => item.code?.toLowerCase() === input.code?.trim().toLowerCase()));
+      if (duplicate) throw new Error("An organization unit with that name or code already exists.");
+      const item: OrganizationUnit = {
+        ...input,
+        id: crypto.randomUUID(),
+        name,
+        ...(input.code ? { code: input.code.trim() } : {}),
+      };
+      return { ...current, [kind]: [item, ...existing] };
+    });
+  }, []);
+
+  const inviteUser = useCallback((input: Pick<DemoUser, "name" | "email" | "role">) => {
+    const name = input.name.trim();
+    const email = input.email.trim().toLowerCase();
+    if (!name || !email || !roleDefinitions.some((role) => role.id === input.role)) {
+      throw new Error("Enter a name, valid email, and predefined role.");
+    }
+    setWorkspace((current) => {
+      if (current.users.some((user) => user.email.toLowerCase() === email)) {
+        throw new Error("A user with this email is already in the demo organization.");
+      }
+      return {
+        ...current,
+        users: [{ id: crypto.randomUUID(), name, email, role: input.role, status: "Pending" }, ...current.users],
+      };
+    });
+  }, []);
+
+  const setUserRole = useCallback((id: string, role: RoleKey) => {
+    if (!roleDefinitions.some((definition) => definition.id === role)) throw new Error("Choose a predefined role.");
+    setWorkspace((current) => ({
+      ...current,
+      users: current.users.map((user) => user.id === id ? { ...user, role } : user),
+    }));
+  }, []);
+
+  const setUserStatus = useCallback((id: string, status: DemoUser["status"]) => {
+    setWorkspace((current) => {
+      const selected = current.users.find((user) => user.id === id);
+      if (!selected) throw new Error("User could not be found.");
+      if (selected.role === "company_owner" && status !== "Active" &&
+        current.users.filter((user) => user.role === "company_owner" && user.status === "Active").length <= 1) {
+        throw new Error("At least one active company owner must remain.");
+      }
+      return {
+        ...current,
+        users: current.users.map((user) => user.id === id ? { ...user, status } : user),
+      };
+    });
+  }, []);
 
   const addBoqItem = useCallback((
     sectionId: string,

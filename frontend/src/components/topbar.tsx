@@ -2,7 +2,9 @@
 
 import { currentUser } from "@/lib/mock-data";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { endCurrentDemoSession } from "@/lib/demo-auth";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -23,6 +25,7 @@ const pageTitles: Record<string, string> = {
 
 export function Topbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const pageTitle = pageTitles[pathname] ?? (pathname.startsWith("/projects/") ? "Project Details" : "Workspace");
 
   return (
@@ -48,6 +51,20 @@ export function Topbar() {
       <Link aria-label={`Current user: ${currentUser.name}`} href="/settings" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-green to-brand-green-500 text-[10px] font-bold text-white">
         {currentUser.initials}
       </Link>
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            endCurrentDemoSession();
+            router.push("/login");
+          } catch (error) {
+            console.error("Unable to end browser demo session.", error);
+          }
+        }}
+        className="rounded-md px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-100"
+      >
+        Sign out
+      </button>
     </header>
   );
 }

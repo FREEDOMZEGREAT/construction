@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useDemoWorkspace } from "@/lib/demo-workspace";
+import { RolePermissionEditor } from "./role-permission-editor";
+import { SessionManagement } from "./session-management";
 
 export default function SettingsPage() {
   const { resetDemoData } = useDemoWorkspace();
@@ -21,7 +23,7 @@ export default function SettingsPage() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-900">Users & Settings</h1>
-          <p className="mt-0.5 text-[10px] text-slate-500">7 users · 6 active · 1 inactive · 4 roles configured</p>
+          <p className="mt-0.5 text-[10px] text-slate-500">7 users · 6 active · 1 inactive · 13 predefined roles</p>
         </div>
         <div className="flex gap-1.5">
           <button className="btn btn-secondary btn-sm">Export</button>
@@ -69,6 +71,9 @@ export default function SettingsPage() {
           </tbody>
         </table>
       </div>
+
+      <RolePermissionEditor />
+      <SessionManagement />
 
       {/* Org settings */}
       <div className="grid grid-cols-2 gap-2">
